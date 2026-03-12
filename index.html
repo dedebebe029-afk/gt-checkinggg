@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ultra Gamertag Finder</title>
+
+<style>
+
+body{
+background:#0a0a0a;
+color:white;
+font-family:sans-serif;
+text-align:center;
+padding:20px;
+}
+
+h1{
+color:#9cff57;
+}
+
+button{
+padding:12px;
+margin:6px;
+border:none;
+border-radius:8px;
+background:#1f1f1f;
+color:white;
+font-size:15px;
+}
+
+input{
+padding:10px;
+border-radius:8px;
+border:none;
+width:200px;
+}
+
+#results{
+margin-top:20px;
+max-height:450px;
+overflow:auto;
+}
+
+.tag{
+display:flex;
+justify-content:space-between;
+padding:10px;
+border-bottom:1px solid #222;
+font-size:18px;
+}
+
+.star{
+cursor:pointer;
+color:#666;
+}
+
+.star.saved{
+color:gold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Ultra Xbox Tag Finder</h1>
+
+<input id="search" placeholder="filter (ex: x)">
+<br><br>
+
+<button onclick="generateRandom()">🎲 Random Tags</button>
+<button onclick="generatePronounce()">🗣 Pronounceable</button>
+<button onclick="generateRepeats()">🔁 Pattern Tags</button>
+<button onclick="generateClean()">✨ Clean Tags</button>
+<button onclick="showSaved()">⭐ Saved</button>
+
+<div id="results"></div>
+
+<script>
+
+const letters="abcdefghijklmnopqrstuvwxyz"
+
+const vowels="aeiou"
+
+let saved=JSON.parse(localStorage.getItem("tags")||"[]")
+
+function randomTag(){
+
+let t=""
+
+for(let i=0;i<4;i++)
+t+=letters[Math.floor(Math.random()*letters.length)]
+
+return t
+
+}
+
+function pronounceable(){
+
+let c = letters.replace(/[aeiou]/g,"")
+
+let v = vowels
+
+return c[Math.floor(Math.random()*c.length)] +
+v[Math.floor(Math.random()*v.length)] +
+c[Math.floor(Math.random()*c.length)] +
+v[Math.floor(Math.random()*v.length)]
+
+}
+
+function repeatPattern(){
+
+let a=letters[Math.floor(Math.random()*letters.length)]
+let b=letters[Math.floor(Math.random()*letters.length)]
+
+let patterns=[
+a+a+b+b,
+a+b+a+b,
+a+b+b+a
+]
+
+return patterns[Math.floor(Math.random()*patterns.length)]
+
+}
+
+function cleanTag(){
+
+let good="abcdefghjkmnpqrstuvwxyz"
+
+let t=""
+
+for(let i=0;i<4;i++)
+t+=good[Math.floor(Math.random()*good.length)]
+
+return t
+
+}
+
+function generateRandom(){
+
+let arr=[]
+
+for(let i=0;i<200;i++)
+arr.push(randomTag())
+
+render(arr)
+
+}
+
+function generatePronounce(){
+
+let arr=[]
+
+for(let i=0;i<200;i++)
+arr.push(pronounceable())
+
+render(arr)
+
+}
+
+function generateRepeats(){
+
+let arr=[]
+
+for(let i=0;i<200;i++)
+arr.push(repeatPattern())
+
+render(arr)
+
+}
+
+function generateClean(){
+
+let arr=[]
+
+for(let i=0;i<200;i++)
+arr.push(cleanTag())
+
+render(arr)
+
+}
+
+function render(tags){
+
+let search=document.getElementById("search").value
+
+let results=document.getElementById("results")
+
+results.innerHTML=""
+
+tags
+.filter(t=>!search||t.includes(search))
+.forEach(tag=>{
+
+let div=document.createElement("div")
+
+div.className="tag"
+
+let starClass=saved.includes(tag)?"star saved":"star"
+
+div.innerHTML=`
+<span onclick="check('${tag}')">${tag}</span>
+<span class="${starClass}" onclick="save('${tag}')">★</span>
+`
+
+results.appendChild(div)
+
+})
+
+}
+
+function check(tag){
+
+window.open(
+"https://social.xbox.com/changegamertag",
+"_blank"
+)
+
+}
+
+function save(tag){
+
+if(saved.includes(tag))
+saved=saved.filter(t=>t!==tag)
+else
+saved.push(tag)
+
+localStorage.setItem("tags",JSON.stringify(saved))
+
+}
+
+function showSaved(){
+
+render(saved)
+
+}
+
+</script>
+
+</body>
+</html>
